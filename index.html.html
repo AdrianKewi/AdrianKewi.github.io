@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQ — Réseaux & Télécommunications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #060a10; --bg2: #0c1220;
+    --accent: #00e5ff; --accent2: #7c3aed; --accent3: #10b981;
+    --text: #e2e8f0; --text-muted: #64748b; --text-dim: #94a3b8;
+    --border: rgba(0,229,255,0.12); --card: rgba(12,18,32,0.8);
+    --mono: 'Space Mono', monospace; --display: 'Syne', sans-serif; --body: 'DM Sans', sans-serif;
+    --glow: 0 0 40px rgba(0,229,255,0.15);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.7; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.5;
+  }
+  .grid-bg {
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);
+    background-size: 50px 50px; pointer-events: none; z-index: 0;
+  }
+  .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+  .orb-1 { width: 400px; height: 400px; background: rgba(0,229,255,0.04); top: -100px; right: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: rgba(124,58,237,0.05); bottom: 20%; left: -100px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(6,10,16,0.88); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--mono); font-size: 1.05rem; color: var(--accent); font-weight: 700; letter-spacing: 0.05em; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 0.2rem; }
+  .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--text-dim); }
+  @media (max-width: 750px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .nav-links.open {
+      display: flex; flex-direction: column; position: fixed; top: 58px; left: 0; right: 0;
+      background: rgba(6,10,16,0.97); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; gap: 1.2rem;
+    }
+  }
+
+  main { position: relative; z-index: 1; }
+  section { padding: 7rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-family: var(--mono); font-size: 0.7rem; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-label::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--accent); }
+  .section-title { font-family: var(--display); font-size: clamp(2rem,5vw,3.2rem); font-weight: 800; line-height: 1.1; margin-bottom: 3rem; color: var(--text); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 2rem 4rem; max-width: 1100px; margin: 0 auto;
+  }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem; animation: fadeUp 0.5s ease both; }
+  .hero-name { font-family: var(--display); font-size: clamp(1.9rem,4vw,3rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); animation: fadeUp 0.5s 0.1s ease both; margin-bottom: 0.7rem; }
+  .hero-name .accent { color: var(--accent); }
+  .hero-title { font-family: var(--mono); font-size: clamp(0.7rem,1.4vw,0.84rem); color: var(--text-dim); letter-spacing: 0.04em; margin-bottom: 2rem; animation: fadeUp 0.5s 0.2s ease both; }
+  .hero-title .sep { color: var(--accent); margin: 0 0.7em; }
+  .hero-tagline { font-size: clamp(0.92rem,2vw,1.05rem); color: var(--text-dim); max-width: 540px; line-height: 1.85; margin-bottom: 2.5rem; animation: fadeUp 0.5s 0.3s ease both; font-weight: 300; }
+  .hero-tagline strong { color: var(--text); font-weight: 500; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.5s 0.4s ease both; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent); color: var(--bg); padding: 0.78rem 1.7rem;
+    font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px; transition: all 0.2s; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: #fff; box-shadow: 0 0 40px rgba(0,229,255,0.4); transform: translateY(-2px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--accent); padding: 0.78rem 1.7rem;
+    font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px; border: 1px solid var(--border); transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(0,229,255,0.06); transform: translateY(-2px); }
+
+  .btn-cv {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--text-muted); padding: 0.78rem 1.5rem;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px; border: 1px dashed rgba(255,255,255,0.12); transition: all 0.2s;
+  }
+  .btn-cv svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-cv:hover { color: var(--accent3); border-color: var(--accent3); background: rgba(16,185,129,0.06); transform: translateY(-2px); }
+
+  /* ABOUT */
+  #about { border-top: 1px solid var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; gap: 2rem; } }
+  .about-text p { color: var(--text-dim); font-size: 1rem; line-height: 1.85; margin-bottom: 1.2rem; }
+  .about-text p strong { color: var(--text); font-weight: 500; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.4rem; backdrop-filter: blur(10px); transition: border-color 0.2s, box-shadow 0.2s; }
+  .stat-card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .stat-number { font-family: var(--display); font-size: 1.9rem; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 0.3rem; }
+  .stat-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* SKILLS */
+  #skills { border-top: 1px solid var(--border); }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 1.4rem; }
+  .skill-category { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.7rem; backdrop-filter: blur(10px); transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; cursor: pointer; position: relative; overflow: hidden; }
+  .skill-category::after { content: '↗'; position: absolute; top: 1rem; right: 1rem; font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); transition: color 0.2s, transform 0.2s; }
+  .skill-category:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--glow); }
+  .skill-category:hover::after { color: var(--accent); transform: translate(2px,-2px); }
+  .skill-icon { font-size: 1.35rem; margin-bottom: 0.9rem; }
+  .skill-cat-name { font-family: var(--display); font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 1.1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .skill-tag { background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15); color: var(--accent); padding: 0.2rem 0.6rem; border-radius: 2px; font-family: var(--mono); font-size: 0.67rem; letter-spacing: 0.04em; transition: background 0.2s; }
+  .skill-tag:hover { background: rgba(0,229,255,0.12); }
+  .skill-tag.purple { background: rgba(124,58,237,0.08); border-color: rgba(124,58,237,0.2); color: #a78bfa; }
+  .skill-tag.green { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); color: var(--accent3); }
+  .skill-tag.orange { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: #fbbf24; }
+
+  /* EXPERIENCE */
+  #experience { border-top: 1px solid var(--border); }
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--accent), transparent); }
+  .timeline-item { position: relative; padding: 0 0 3.5rem 2.5rem; }
+  .timeline-item::before { content: ''; position: absolute; left: -4.5px; top: 6px; width: 9px; height: 9px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent); }
+  .timeline-date { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .timeline-badge { background: rgba(0,229,255,0.1); border: 1px solid var(--border); padding: 0.1rem 0.5rem; border-radius: 2px; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .timeline-company { font-family: var(--display); font-size: 1.25rem; font-weight: 700; color: var(--text); margin-bottom: 0.2rem; }
+  .timeline-role { font-size: 0.86rem; color: var(--text-dim); margin-bottom: 1rem; }
+  .timeline-body { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1.3rem; backdrop-filter: blur(10px); }
+  .timeline-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .timeline-list li { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.9rem; color: var(--text-dim); line-height: 1.65; }
+  .timeline-list li::before { content: '▸'; color: var(--accent); font-size: 0.72rem; flex-shrink: 0; margin-top: 0.2rem; }
+
+  /* PROJECTS */
+  #projects { border-top: 1px solid var(--border); }
+  .projects-hint { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.04em; margin-bottom: 2.5rem; }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1.8rem; backdrop-filter: blur(10px); cursor: pointer; position: relative; overflow: hidden;
+    text-decoration: none; display: block; color: inherit;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .project-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); box-shadow: var(--glow); }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-arrow { position: absolute; top: 1.4rem; right: 1.4rem; font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); transition: color 0.2s, transform 0.2s; }
+  .project-card:hover .project-arrow { color: var(--accent); transform: translate(3px,-3px); }
+  .project-num { font-family: var(--mono); font-size: 0.63rem; color: var(--text-muted); letter-spacing: 0.15em; margin-bottom: 0.9rem; }
+  .project-title { font-family: var(--display); font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.7rem; }
+  .project-desc { color: var(--text-dim); font-size: 0.86rem; line-height: 1.7; margin-bottom: 1.4rem; }
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .filter-btn {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.4rem 1rem; border-radius: 2px; cursor: pointer;
+    background: transparent; color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.08); transition: all 0.2s;
+  }
+  .filter-btn:hover { color: var(--accent); border-color: rgba(0,229,255,0.25); }
+  .filter-btn.active { background: rgba(0,229,255,0.1); color: var(--accent); border-color: rgba(0,229,255,0.35); }
+
+  .project-card { transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s, opacity 0.3s; }
+  .project-card.hidden { opacity: 0; pointer-events: none; transform: scale(0.96); position: absolute; visibility: hidden; }
+  #projectsGrid { position: relative; }
+  .project-overlay {
+    position: fixed; inset: 0; z-index: 500; background: rgba(6,10,16,0.96); backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: center; padding: 2rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .project-overlay.open { opacity: 1; pointer-events: all; }
+  .project-modal {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 6px;
+    max-width: 660px; width: 100%; padding: 2.5rem; position: relative;
+    max-height: 85vh; overflow-y: auto;
+    transform: translateY(20px); transition: transform 0.25s;
+  }
+  .project-overlay.open .project-modal { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem; background: none;
+    border: 1px solid var(--border); color: var(--text-muted); width: 32px; height: 32px;
+    border-radius: 2px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-family: var(--mono);
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-tag { font-family: var(--mono); font-size: 0.66rem; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .modal-title { font-family: var(--display); font-size: 1.65rem; font-weight: 800; color: var(--text); margin-bottom: 1.4rem; line-height: 1.2; }
+  .modal-desc { color: var(--text-dim); font-size: 0.93rem; line-height: 1.85; margin-bottom: 1.8rem; }
+  .modal-section-title { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .modal-tech { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 2rem; }
+  .modal-report-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,229,255,0.08); border: 1px solid var(--border); color: var(--accent);
+    padding: 0.7rem 1.4rem; border-radius: 2px; font-family: var(--mono); font-size: 0.74rem;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; transition: all 0.2s;
+  }
+  .modal-report-btn:hover { border-color: var(--accent); background: rgba(0,229,255,0.14); }
+
+  /* FORMATION */
+  #formation { border-top: 1px solid var(--border); }
+  .formation-list { display: flex; flex-direction: column; gap: 1.1rem; }
+  .formation-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1.5rem 2rem; display: grid; grid-template-columns: 110px 1fr; gap: 2rem; align-items: start;
+    backdrop-filter: blur(10px); transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    cursor: pointer; position: relative;
+  }
+  .formation-card::after { content: '↗'; position: absolute; top: 1.2rem; right: 1.2rem; font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); transition: color 0.2s, transform 0.2s; }
+  .formation-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-3px); box-shadow: var(--glow); }
+  .formation-card:hover::after { color: var(--accent); transform: translate(2px,-2px); }
+  .formation-year { font-family: var(--mono); font-size: 0.73rem; color: var(--accent); letter-spacing: 0.04em; padding-top: 0.15rem; }
+  .formation-school { font-family: var(--mono); font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.35rem; }
+  .formation-degree { font-family: var(--display); font-size: 1.02rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+  .formation-detail { font-size: 0.84rem; color: var(--text-dim); }
+
+  /* AUDIO */
+  #audio-section { border-top: 1px solid var(--border); }
+  .audio-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2.5rem; backdrop-filter: blur(10px); max-width: 600px; position: relative; overflow: hidden;
+  }
+  .audio-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .audio-label { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .audio-title { font-family: var(--display); font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
+  .audio-sub { font-size: 0.87rem; color: var(--text-dim); margin-bottom: 2rem; }
+  .waveform { display: flex; align-items: center; gap: 2px; height: 36px; margin-bottom: 1.2rem; }
+  .wave-bar { width: 3px; border-radius: 2px; background: rgba(0,229,255,0.2); transition: background 0.08s; }
+  .wave-bar.active { background: var(--accent); }
+  .audio-controls { display: flex; align-items: center; gap: 1.2rem; }
+  .play-btn {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all 0.2s; box-shadow: 0 0 20px rgba(0,229,255,0.3);
+  }
+  .play-btn:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(0,229,255,0.5); }
+  .play-btn svg { width: 17px; height: 17px; fill: var(--bg); margin-left: 2px; }
+  .play-btn.playing svg.play-icon { display: none; }
+  .play-btn svg.pause-icon { display: none; }
+  .play-btn.playing svg.pause-icon { display: block; margin-left: 0; }
+  .audio-info { flex: 1; min-width: 0; }
+  .audio-progress-wrap { position: relative; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; cursor: pointer; }
+  .audio-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0%; transition: width 0.1s linear; box-shadow: 0 0 8px var(--accent); }
+  .audio-time { font-family: var(--mono); font-size: 0.67rem; color: var(--text-muted); letter-spacing: 0.05em; margin-top: 0.5rem; display: block; }
+  .audio-hint { font-family: var(--mono); font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.06em; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--border); line-height: 1.7; }
+
+  /* CONTACT */
+  #contact { border-top: 1px solid var(--border); }
+  .contact-links { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    background: var(--card); border: 1px solid var(--border); color: var(--text-dim);
+    padding: 0.85rem 1.5rem; border-radius: 4px; font-family: var(--mono); font-size: 0.74rem;
+    letter-spacing: 0.08em; text-decoration: none; transition: all 0.2s; backdrop-filter: blur(10px);
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+  .contact-link svg { width: 15px; height: 15px; fill: currentColor; }
+
+  footer { border-top: 1px solid var(--border); padding: 1.7rem 2rem; text-align: center; font-family: var(--mono); font-size: 0.66rem; color: var(--text-muted); letter-spacing: 0.08em; position: relative; z-index: 1; background: #000; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { opacity: 0; transform: translateY(25px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)} }
+
+  /* HERO CANVAS */
+  #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 0; opacity: 0.5; }
+
+  /* AUDIO PILL */
+  .audio-pill {
+    display: inline-flex; align-items: center; gap: 0.9rem;
+    background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.18);
+    border-radius: 50px; padding: 0.5rem 1rem 0.5rem 0.5rem;
+    margin-top: 1.5rem; transition: border-color 0.2s, box-shadow 0.2s; max-width: 320px;
+  }
+  .audio-pill:hover { border-color: rgba(0,229,255,0.38); box-shadow: 0 0 18px rgba(0,229,255,0.1); }
+  .pill-play {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent);
+    border: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; box-shadow: 0 0 14px rgba(0,229,255,0.3);
+  }
+  .pill-play:hover { transform: scale(1.1); box-shadow: 0 0 22px rgba(0,229,255,0.5); }
+  .pill-play svg { width: 13px; height: 13px; fill: var(--bg); margin-left: 2px; }
+  .pill-play.playing svg.play-icon { display: none; }
+  .pill-play svg.pause-icon { display: none; }
+  .pill-play.playing svg.pause-icon { display: block; margin-left: 0; }
+  .pill-info { flex: 1; min-width: 0; }
+  .pill-label { font-family: var(--mono); font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .pill-title { font-family: var(--display); font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 0.28rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill-bar-wrap { height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; cursor: pointer; }
+  .pill-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+  .pill-wave { display: flex; align-items: center; gap: 1.5px; height: 18px; flex-shrink: 0; }
+  .pw-bar { width: 2px; border-radius: 1px; background: rgba(0,229,255,0.22); }
+  .pw-bar.lit { background: var(--accent); }
+  @keyframes wv { 0%,100%{transform:scaleY(0.35)} 50%{transform:scaleY(1)} }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav>
+  <div class="nav-logo">AQ</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#experience">Expérience</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#formation">Formation</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section id="hero" style="position:relative; overflow:hidden;">
+  <canvas id="hero-canvas"></canvas>
+  <p class="hero-eyebrow">Portfolio — Réseaux & Télécommunications</p>
+  <h1 class="hero-name">Adrian <span class="accent">QUISPE QUISPE</span> </h1>
+  <p class="hero-title">
+    BUT R&T · Parcours Cybersécurité
+    <span class="sep">//</span>
+    3ème année · Institut Universitaire Technologique de Villetaneuse
+    <span class="sep">//</span>
+    Alternance CORTECHS
+  </p>
+  <p class="hero-tagline">
+    Étudiant en réseaux et télécommunications, je construis des <strong>infrastructures fiables</strong>, j'analyse des systèmes complexes et je m'intéresse de près à la <strong>sécurité des environnements informatiques</strong>. Ce portfolio est un reflet de mon parcours, de mes projets et de ce qui me définit.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">Voir mes projets →</a>
+    <a href="#about" class="btn-secondary">En savoir plus</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label"></div>
+  <h2 class="section-title">À propos</h2>
+  <div class="about-grid fade-in">
+    <div class="about-text">
+      <p>En 3ème année de <strong>BUT Réseaux & Télécommunications</strong> à l'IUT de Villetaneuse, parcours Cybersécurité, j'ai construit mon profil entre salle de cours et terrain professionnel — d'abord en stage, puis en alternance chez CORTECHS.</p>
+      <p>Ce qui m'anime, c'est de <strong>comprendre comment les systèmes fonctionnent</strong> — et d'identifier quand ils dysfonctionnent. Que ce soit sur un réseau d'entreprise, un serveur Windows ou lors d'une analyse de logs, j'aborde chaque problème avec méthode et curiosité.</p>
+      <p>En dehors du technique, je fais de la musique — une pratique qui m'a appris la rigueur, la patience et le goût du détail. Bilingue français-espagnol, anglais technique solide (B2).</p>
+
+      <!-- AUDIO PILL -->
+      <div class="audio-pill">
+        <button class="pill-play" id="pillPlay" onclick="togglePill()">
+          <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <div class="pill-info">
+          <div class="pill-label">🎸 Écouter un extrait</div>
+          <div class="pill-title">Guitare classique — Conservatoire</div>
+          <div class="pill-bar-wrap" id="pillBarWrap" onclick="pillSeek(event)">
+            <div class="pill-bar-fill" id="pillBarFill"></div>
+          </div>
+        </div>
+        <div class="pill-wave" id="pillWave"></div>
+      </div>
+      <audio id="pillAudio" preload="metadata"><source src="Guitare.m4a" type="audio/mpeg"></audio>
+
+      <a href="CV.pdf" download class="btn-cv" style="margin-top:1rem; display:inline-flex;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Télécharger mon CV
+      </a>
+    </div>
+    <div class="about-stats">
+      <div class="stat-card"><div class="stat-number">BAC +3</div><div class="stat-label">BUT R&T en cours</div></div>
+      <div class="stat-card"><div class="stat-number">N1/N2</div><div class="stat-label">Support technique</div></div>
+      <div class="stat-card"><div class="stat-number">2+</div><div class="stat-label">Ans Expérience</div></div>
+      <div class="stat-card"><div class="stat-number">Cyber</div><div class="stat-label">Parcours spécialisé</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label"></div>
+  <h2 class="section-title">Compétences</h2>
+  <div class="skills-grid">
+    <div class="skill-category fade-in" data-skill="reseaux">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-cat-name">Réseaux & Protocoles</div>
+      <div class="skill-tags">
+        <span class="skill-tag">DNS</span><span class="skill-tag">DHCP</span><span class="skill-tag">OSPF</span>
+        <span class="skill-tag">VLAN</span><span class="skill-tag">TCP/IP</span><span class="skill-tag">VPN</span>
+        <span class="skill-tag">NAT/PAT</span><span class="skill-tag">Spanning Tree</span>
+      </div>
+    </div>
+    <div class="skill-category fade-in" data-skill="outils">
+      <div class="skill-icon">🛠️</div>
+      <div class="skill-cat-name">Outils & Analyse</div>
+      <div class="skill-tags">
+        <span class="skill-tag purple">Wireshark</span><span class="skill-tag purple">Nmap</span>
+        <span class="skill-tag purple">Packet Tracer</span><span class="skill-tag purple">GNS3</span>
+        <span class="skill-tag purple">GLPI</span><span class="skill-tag purple">Syno NAS</span>
+      </div>
+    </div>
+    <div class="skill-category fade-in" data-skill="dev">
+      <div class="skill-icon">💻</div>
+      <div class="skill-cat-name">Développement</div>
+      <div class="skill-tags">
+        <span class="skill-tag green">Python</span><span class="skill-tag green">CSV</span><span class="skill-tag green">PHP</span>
+        <span class="skill-tag green">JavaScript</span><span class="skill-tag green">Bash</span>
+        <span class="skill-tag green">SQL</span><span class="skill-tag green">HTML/CSS</span>
+      </div>
+    </div>
+    <div class="skill-category fade-in" data-skill="systemes">
+      <div class="skill-icon">🖥️</div>
+      <div class="skill-cat-name">Systèmes & Virtualisation</div>
+      <div class="skill-tags">
+        <span class="skill-tag orange">Windows Server</span><span class="skill-tag orange">Active Directory</span>
+        <span class="skill-tag orange">Microsoft 365</span><span class="skill-tag orange">Linux</span>
+        <span class="skill-tag orange">VMware</span><span class="skill-tag orange">VirtualBox</span>
+      </div>
+    </div>
+    <div class="skill-category fade-in" data-skill="cyber">
+      <div class="skill-icon">🔐</div>
+      <div class="skill-cat-name">Cybersécurité</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Analyse de logs</span><span class="skill-tag">Hardening</span>
+        <span class="skill-tag">Firewall</span><span class="skill-tag">MITM</span>
+        <span class="skill-tag">Phishing</span><span class="skill-tag">Pentest</span>
+      </div>
+    </div>
+    <div class="skill-category fade-in" data-skill="soft">
+      <div class="skill-icon">🤝</div>
+      <div class="skill-cat-name">Soft Skills</div>
+      <div class="skill-tags">
+        <span class="skill-tag green">Résolution de problèmes</span><span class="skill-tag green">Travail en équipe</span>
+        <span class="skill-tag green">Communication</span><span class="skill-tag green">Rigueur</span><span class="skill-tag green">Autonomie</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label"></div>
+  <h2 class="section-title">Expérience</h2>
+  <div class="timeline fade-in">
+
+    <div class="timeline-item">
+      <div class="timeline-date">2023 – Aujourd'hui <span class="timeline-badge">Alternance</span></div>
+      <div class="timeline-company">CORTECHS</div>
+      <div class="timeline-role">Administrateur Systèmes Réseaux — Niveaux 1 & 2</div>
+      <div class="timeline-body">
+        <ul class="timeline-list">
+          <li>Prise en charge et résolution de tickets complexes en support N2 : diagnostics réseau, pannes systèmes, incidents</li>
+          <li>Mise en place et supervision des plans de sauvegarde (backup) pour les clients</li>
+          <li>Surveillance proactive des infrastructures via outils de monitoring : alertes, reporting, supervision réseau</li>
+          <li>Collaboration avec les équipes techniques sur les incidents critiques et rédaction de documentation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">2022 – 2023 <span class="timeline-badge">Stage</span></div>
+      <div class="timeline-company">CORTECHS</div>
+      <div class="timeline-role">Technicien Support Informatique — Niveau 1</div>
+      <div class="timeline-body">
+        <ul class="timeline-list">
+          <li>Traitement quotidien des tickets helpdesk : dépannage matériel, logiciel et réseau</li>
+          <li>Configuration et déploiement de postes de travail : installation OS, logiciels, périphériques</li>
+          <li>Administration de comptes et licences Microsoft 365 (Exchange, Teams, SharePoint)</li>
+          <li>Gestion de Windows Server : GPO, Active Directory, droits d'accès utilisateurs</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">2023 – Aujourd'hui <span class="timeline-badge">IUT</span></div>
+      <div class="timeline-company">Mises en situation professionnelles</div>
+      <div class="timeline-role">Travaux Pratiques & SAÉ — IUT de Villetaneuse</div>
+      <div class="timeline-body">
+        <ul class="timeline-list">
+          <li>Simulation de réseaux d'entreprise complets sous GNS3 et Packet Tracer (VLAN, OSPF, VPN, ACL)</li>
+          <li>Ateliers de cybersécurité : attaques MITM, exploitation de vulnérabilités, analyse forensique de logs</li>
+          <li>Administration de serveurs Linux et Windows en environnement virtualisé (VMware, VirtualBox)</li>
+          <li>Développement d'outils réseau en Python : scripts d'automatisation, outils de monitoring</li>
+          <li>Rédaction de rapports techniques et présentations orales face à des jurys professionnels</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label"></div>
+  <h2 class="section-title">Projets</h2>
+
+  <!-- FILTER TAGS -->
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" data-filter="all">Tous</button>
+    <button class="filter-btn" data-filter="Sécurité">Sécurité</button>
+    <button class="filter-btn" data-filter="Réseaux">Réseaux</button>
+    <button class="filter-btn" data-filter="Python">Python</button>
+    <button class="filter-btn" data-filter="Pentest">Pentest</button>
+    <button class="filter-btn" data-filter="Développement">Développement</button>
+  </div>
+
+  <p class="projects-hint"></p>
+  <div class="projects-grid" id="projectsGrid">
+
+    <div class="project-card fade-in" data-project="synology" data-tags="Sécurité,Réseaux">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 01</div>
+      <div class="project-title">Sécurisation des NAS Synology</div>
+      <div class="project-desc">Audit et hardening d'infrastructures NAS en environnement client réel.</div>
+      <div class="project-tech">
+        <span class="skill-tag">Synology DSM</span><span class="skill-tag purple">Firewall</span>
+        <span class="skill-tag orange">Hardening</span><span class="skill-tag green">2FA</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in" data-project="reseau" data-tags="Réseaux">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 02</div>
+      <div class="project-title">Construction d'un réseau informatique</div>
+      <div class="project-desc">Conception et déploiement d'une infrastructure réseau complète de A à Z.</div>
+      <div class="project-tech">
+        <span class="skill-tag">GNS3</span><span class="skill-tag purple">OSPF</span>
+        <span class="skill-tag">VLAN</span><span class="skill-tag orange">Cisco IOS</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in" data-project="mitm" data-tags="Sécurité,Pentest,Python,Réseaux">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 03</div>
+      <div class="project-title">Simulation d'attaques MITM</div>
+      <div class="project-desc">Mise en œuvre et analyse d'attaques Man-in-the-Middle en environnement isolé.</div>
+      <div class="project-tech">
+        <span class="skill-tag purple">Wireshark</span><span class="skill-tag">ARP Spoofing</span>
+        <span class="skill-tag green">Python</span><span class="skill-tag orange">Linux</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in" data-project="messagerie" data-tags="Développement,Python">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 04</div>
+      <div class="project-title">Messagerie instantanée</div>
+      <div class="project-desc">Développement d'un système de messagerie client-serveur en temps réel.</div>
+      <div class="project-tech">
+        <span class="skill-tag green">Python</span><span class="skill-tag purple">Sockets</span>
+        <span class="skill-tag">TCP/IP</span><span class="skill-tag green">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in" data-project="vuln" data-tags="Sécurité,Pentest">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 05</div>
+      <div class="project-title">Exploitation de vulnérabilités</div>
+      <div class="project-desc">Identification et exploitation contrôlée de failles dans un environnement de lab.</div>
+      <div class="project-tech">
+        <span class="skill-tag">Nmap</span><span class="skill-tag purple">Metasploit</span>
+        <span class="skill-tag orange">CVE</span><span class="skill-tag green">Bash</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-in" data-project="phishing" data-tags="Sécurité,Pentest">
+      <span class="project-arrow">↗</span>
+      <div class="project-num">PROJET — 06</div>
+      <div class="project-title">Campagne de phishing</div>
+      <div class="project-desc">Simulation d'une campagne d'hameçonnage pour tester et sensibiliser.</div>
+      <div class="project-tech">
+        <span class="skill-tag">Ingénierie sociale</span><span class="skill-tag purple">GoPhish</span>
+        <span class="skill-tag orange">OSINT</span><span class="skill-tag green">Rapport</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FORMATION -->
+<section id="formation">
+  <div class="section-label"></div>
+  <h2 class="section-title">Formation</h2>
+  <div class="formation-list fade-in">
+    <div class="formation-card" data-formation="but">
+      <div class="formation-year">2023 –<br>Aujourd'hui</div>
+      <div>
+        <div class="formation-school">IUT de Villetaneuse — Université Sorbonne Paris Nord</div>
+        <div class="formation-degree">BUT Réseaux & Télécommunications</div>
+        <div class="formation-detail">Parcours Cybersécurité — Formation en alternance · Protocoles réseau, administration système, virtualisation, sécurité des SI</div>
+      </div>
+    </div>
+    <div class="formation-card" data-formation="bac">
+      <div class="formation-year">2019 –<br>2022</div>
+      <div>
+        <div class="formation-school">Lycée Georges Brassens — Paris 19e</div>
+        <div class="formation-degree">Baccalauréat Général</div>
+        <div class="formation-detail">Spécialités : Mathématiques & LLCER Anglais</div>
+      </div>
+    </div>
+    <div class="formation-card" data-formation="musique">
+      <div class="formation-year">2022 –<br>2025</div>
+      <div>
+        <div class="formation-school">Conservatoire Régional Départemental</div>
+        <div class="formation-degree">Diplôme d'Éducation Musicale</div>
+        <div class="formation-detail">Guitare classique et Formation Musicale — formation longue durée, rythmée par la discipline et la rigueur artistique</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label"></div>
+  <h2 class="section-title">Contact</h2>
+  <div class="contact-links fade-in">
+    <a href="https://linkedin.com/in/quispe-quispe-adrian" target="_blank" class="contact-link">
+      <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://github.com/AdrianKewi" target="_blank" class="contact-link">
+      <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      GitHub
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span style="color:var(--accent)">Adrian Quispe Quispe</span> &nbsp;·&nbsp; Réseaux & Télécommunications · Cybersécurité &nbsp;·&nbsp; IUT de Villetaneuse
+</footer>
+
+<!-- MODAL PROJETS -->
+<div class="project-overlay" id="projectOverlay" onclick="closeModalOnBg(event)">
+  <div class="project-modal" id="projectModal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-section-title">Technologies</div>
+    <div class="modal-tech" id="modalTech"></div>
+    <a href="#" class="modal-report-btn" id="modalReportBtn" target="_blank">📄 Rapport — bientôt disponible</a>
+  </div>
+</div>
+
+<!-- MODAL COMPÉTENCES -->
+<div class="project-overlay" id="skillOverlay" onclick="closeSkillModalOnBg(event)">
+  <div class="project-modal" id="skillModal">
+    <button class="modal-close" onclick="closeSkillModal()">✕</button>
+    <div class="modal-tag" id="skillModalTag"></div>
+    <div class="modal-title" id="skillModalTitle"></div>
+    <div class="modal-desc" id="skillModalDesc"></div>
+    <div class="modal-section-title" id="skillModalToolsLabel">Outils & Technologies</div>
+    <div class="modal-tech" id="skillModalTools"></div>
+    <div class="modal-section-title" style="margin-top:1rem;" id="skillModalCtxLabel">Contexte d'utilisation</div>
+    <div class="modal-desc" id="skillModalCtx" style="margin-bottom:0;"></div>
+  </div>
+</div>
+
+<!-- MODAL FORMATION -->
+<div class="project-overlay" id="formationOverlay" onclick="closeFormationModalOnBg(event)">
+  <div class="project-modal" id="formationModal">
+    <button class="modal-close" onclick="closeFormationModal()">✕</button>
+    <div class="modal-tag" id="formationModalTag"></div>
+    <div class="modal-title" id="formationModalTitle"></div>
+    <div class="modal-desc" id="formationModalDesc"></div>
+    <div class="modal-section-title">Compétences acquises</div>
+    <div class="modal-tech" id="formationModalSkills"></div>
+  </div>
+</div>
+
+<script>
+const projects = {
+  synology: {
+    tag: 'Projet 01 — Sécurité',
+    title: 'Sécurisation des NAS Synology',
+    desc: `Dans le cadre de mon alternance chez CORTECHS, j'ai réalisé un audit complet de plusieurs NAS Synology déployés chez des clients. L'objectif : identifier les mauvaises configurations et mettre en place une politique de sécurité robuste sans interrompre la disponibilité des services.\n\nActions menées : activation de l'authentification à deux facteurs (2FA), configuration des règles firewall DSM, restriction des accès par IP, chiffrement des volumes de données, désactivation des services inutiles et mise en place d'une journalisation avancée.\n\nCe projet m'a confronté à des problématiques concrètes de sécurité en environnement de production réel.`,
+    tech: ['Synology DSM', 'Firewall DSM', 'VPN', 'Hardening', '2FA', 'Chiffrement', 'Journalisation'],
+    report: 'NAS.pdf'
+  },
+  reseau: {
+    tag: 'Projet 02 — Infrastructure',
+    title: 'Construction d\'un réseau informatique',
+    desc: `Projet réalisé en groupe dans le cadre du BUT R&T : concevoir et déployer une infrastructure réseau d'entreprise complète, du cahier des charges à la mise en production simulée.\n\nL'architecture comprenait une segmentation VLAN par département, un routage dynamique OSPF inter-sites, des politiques de filtrage ACL et la configuration d'un accès VPN pour les utilisateurs distants. Simulation réalisée sur GNS3 avec des équipements Cisco virtualisés.\n\nCapacité à documenter les choix techniques et à valider le fonctionnement via des tests de connectivité et d'isolation réseau.`,
+    tech: ['GNS3', 'OSPF', 'VLAN', 'Cisco IOS', 'Wireshark', 'ACL', 'VPN'],
+    report: 'Construction.pdf'
+  },
+  mitm: {
+    tag: 'Projet 03 — Cybersécurité',
+    title: 'Simulation d\'attaques MITM',
+    desc: `Dans un environnement de lab totalement isolé, mise en œuvre d'attaques Man-in-the-Middle pour comprendre les mécanismes d'interception du trafic réseau. Objectif pédagogique : savoir attaquer pour mieux défendre.\n\nTechniques utilisées : ARP Spoofing pour positionner la machine attaquante entre la victime et le routeur, capture et analyse du trafic avec Wireshark, tentative de déchiffrement de sessions non sécurisées.\n\nLe projet a abouti à un rapport de synthèse avec des recommandations de contre-mesures : HTTPS enforced, DNSSEC, détection d'ARP poisoning, segmentation réseau.`,
+    tech: ['ARP Spoofing', 'Wireshark', 'Python', 'Linux', 'Analyse réseau'],
+    report: 'MITM.pdf'
+  },
+  messagerie: {
+    tag: 'Projet 04 — Développement',
+    title: 'Messagerie instantanée',
+    desc: `Développement from scratch d'un système de messagerie client-serveur en temps réel, couvrant la couche réseau (sockets TCP) et la couche applicative (gestion des sessions, interface utilisateur).\n\nCôté serveur : daemon Python gérant les connexions multiples simultanées via threading, gestion des salons et chiffrement des échanges. Côté client : interface légère accessible via navigateur.\n\nCe projet a consolidé ma compréhension des protocoles de communication applicatifs et de la gestion de la concurrence dans les applications réseau.`,
+    tech: ['Python', 'Sockets TCP', 'Threading', 'JavaScript', 'HTML/CSS', 'Chiffrement'],
+    report: 'MESSAGERIE.pdf'
+  },
+  vuln: {
+    tag: 'Projet 05 — Pentest',
+    title: 'Exploitation de vulnérabilités',
+    desc: `Pentest réalisé sur un environnement de lab volontairement vulnérable, avec une démarche structurée : reconnaissance, scan des services, identification des CVE, exploitation, post-exploitation et rapport.\n\nOutils : Nmap pour la cartographie, analyse des versions pour identifier les CVE, exploitation en environnement totalement isolé. Chaque étape a été documentée.\n\nRésultat : rapport d'audit avec notation CVSS des vulnérabilités et recommandations de remédiation priorisées.`,
+    tech: ['Nmap', 'Metasploit', 'CVE Analysis', 'CVSS', 'Bash', 'Rapport d\'audit'],
+    report: 'PENTESTING.pdf'
+  },
+  phishing: {
+    tag: 'Projet 06 — Sensibilisation',
+    title: 'Campagne de phishing',
+    desc: `Simulation d'une campagne de phishing complète dans un cadre pédagogique et éthique. Objectif : mesurer la résistance des utilisateurs face aux attaques d'ingénierie sociale et concevoir un plan de sensibilisation adapté.\n\nÉtapes : collecte OSINT sur les cibles simulées, création de mails d'hameçonnage crédibles, déploiement via GoPhish, suivi des métriques (taux d'ouverture, de clic, de saisie de credentials).\n\nLe projet s'est conclu par un rapport avec statistiques et un guide de sensibilisation à destination des utilisateurs.`,
+    tech: ['GoPhish', 'OSINT', 'Ingénierie sociale', 'Analyse', 'Rapport', 'Sensibilisation'],
+    report: 'GOPHISH.pdf'
+  }
+};
+
+document.querySelectorAll('.project-card[data-project]').forEach(card => {
+  card.addEventListener('click', () => {
+    const p = projects[card.dataset.project];
+    document.getElementById('modalTag').textContent = p.tag;
+    document.getElementById('modalTitle').textContent = p.title;
+    document.getElementById('modalDesc').innerHTML = p.desc.replace(/\n\n/g, '<br><br>');
+    document.getElementById('modalTech').innerHTML = p.tech.map(t => `<span class="skill-tag">${t}</span>`).join('');
+    const btn = document.getElementById('modalReportBtn');
+    btn.href = p.report;
+    btn.textContent = p.report === '#' ? '📄 Rapport — bientôt disponible' : '📄 Voir le rapport';
+    document.getElementById('projectOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeModal() { document.getElementById('projectOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function closeModalOnBg(e) { if(e.target === document.getElementById('projectOverlay')) closeModal(); }
+
+// ---- PROJECT FILTER ----
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.project-card').forEach(card => {
+      if (filter === 'all') {
+        card.classList.remove('hidden');
+      } else {
+        const tags = (card.dataset.tags || '').split(',');
+        card.classList.toggle('hidden', !tags.includes(filter));
+      }
+    });
+  });
+});
+
+// ---- SKILLS MODAL DATA ----
+const skillsData = {
+  reseaux: {
+    tag: 'Compétence — Réseaux',
+    icon: '🌐',
+    title: 'Réseaux & Protocoles',
+    desc: `La base de tout mon parcours. J'ai appris à concevoir, configurer et dépanner des architectures réseau réelles et simulées — des petits LANs aux topologies multi-sites avec routage dynamique.\n\nEn cours, en TP, et en entreprise chez CORTECHS, j'ai manipulé ces protocoles dans des contextes variés : segmentation d'un réseau d'entreprise, mise en place de VLANs par département, configuration de tunnels VPN pour des accès distants sécurisés.`,
+    tools: ['DNS', 'DHCP', 'OSPF', 'VLAN', 'TCP/IP', 'VPN', 'NAT/PAT', 'Spanning Tree', 'ACL', 'Routage statique'],
+    ctx: `Utilisé quotidiennement en alternance pour le diagnostic réseau et la supervision des infrastructures clients. Appliqué dans le cadre de SAÉ à l'IUT sur des topologies simulées sous GNS3 et Packet Tracer. Protocoles abordés en cours théoriques et validés par des labos pratiques.`
+  },
+  outils: {
+    tag: 'Compétence — Outils',
+    icon: '🛠️',
+    title: 'Outils & Analyse',
+    desc: `Ces outils sont le quotidien de l'administrateur réseau : capturer du trafic, scanner une infrastructure, superviser des équipements, gérer un parc informatique. Je les ai découverts en cours et consolidés en entreprise.\n\nWireshark et Nmap sont devenus des réflexes — que ce soit pour diagnostiquer une anomalie ou valider une configuration. GNS3 et Packet Tracer m'ont permis de simuler des architectures complexes sans risque sur du matériel réel.`,
+    tools: ['Wireshark', 'Nmap', 'Packet Tracer', 'GNS3', 'GLPI', 'Synology NAS'],
+    ctx: `Wireshark utilisé en analyse de trafic réseau (cours + projets MITM). Nmap pour la cartographie des services lors du projet de pentest. GNS3 / Packet Tracer pour toutes les simulations réseau en IUT. GLPI utilisé en alternance chez CORTECHS pour la supervision et la gestion du parc.`
+  },
+  dev: {
+    tag: 'Compétence — Développement',
+    icon: '💻',
+    title: 'Développement',
+    desc: `Le développement est venu compléter naturellement mon profil réseau. Python est ma langue principale : je l'utilise pour automatiser des tâches, écrire des scripts d'analyse de logs, ou développer des outils réseau légers.\n\nCSV et PHP ont été abordés en cours de programmation système à l'IUT. JavaScript et HTML/CSS me servent pour des interfaces web légères — comme ce portfolio. Bash est omniprésent dans l'administration Linux.`,
+    tools: ['Python', 'CSV', 'PHP', 'JavaScript', 'Bash', 'SQL', 'HTML/CSS'],
+    ctx: `Python : développement de la messagerie instantanée (client-serveur), scripts d'automatisation réseau, parseurs de logs. CSV/PHP : exercices algorithmiques et programmation bas niveau en cours. Bash : scripting d'administration Linux. JS/HTML/CSS : développement de ce portfolio et de l'interface cliente de la messagerie. SQL : requêtes sur bases de données en cours de développement.`
+  },
+  systemes: {
+    tag: 'Compétence — Systèmes',
+    icon: '🖥️',
+    title: 'Systèmes & Virtualisation',
+    desc: `L'administration système est au cœur de mon expérience terrain chez CORTECHS. Dès mon premier stage, j'ai pris en main des environnements Windows Server en production : gestion des utilisateurs via Active Directory, déploiement de GPO, administration de Microsoft 365.\n\nLa virtualisation a été centrale dans ma formation : tous mes environnements de lab tournent sous VMware ou VirtualBox, ce qui m'a appris à isoler les tests, snapshotter des états, et travailler proprement sans risquer les machines physiques.`,
+    tools: ['Windows Server 2019/2022', 'Active Directory', 'GPO', 'Microsoft 365', 'Exchange', 'Teams', 'SharePoint', 'Linux (Debian/Ubuntu)', 'VMware', 'VirtualBox', 'Hyper-V'],
+    ctx: `Windows Server & AD : utilisés en production chez CORTECHS (stage + alternance) pour la gestion des comptes, droits et stratégies. Microsoft 365 : administration des licences, boîtes mail et espaces Teams pour les clients. Linux : environnement de travail pour les projets de cybersécurité et développement. VMware / VirtualBox : tous les labs IUT et environnements de pentest tournent en virtualisation.`
+  },
+  cyber: {
+    tag: 'Compétence — Cybersécurité',
+    icon: '🔐',
+    title: 'Cybersécurité',
+    desc: `Le parcours Cybersécurité du BUT R&T est ma spécialisation. J'ai abordé la sécurité des systèmes d'information sous tous ses angles : attaque, défense, audit et sensibilisation.\n\nCe qui me plaît dans la cyber, c'est l'approche méthodique : comprendre comment une attaque fonctionne pour mieux la contrer. Chaque projet (MITM, phishing, pentest) a été réalisé dans un cadre pédagogique strict, avec rapport d'analyse et recommandations.`,
+    tools: ['Wireshark', 'Nmap', 'Metasploit', 'GoPhish', 'Synology DSM Firewall', 'Analyse de logs', 'CVSS', 'OSINT'],
+    ctx: `Hardening : sécurisation des NAS Synology en environnement client réel (alternance CORTECHS). MITM : simulation d'attaques ARP Spoofing + analyse de trafic en lab isolé (IUT). Pentest : exploitation de CVE sur environnement vulnérable, rapport d'audit CVSS (IUT). Phishing : campagne GoPhish complète avec métriques et guide de sensibilisation (IUT). Analyse de logs : parsing et détection d'anomalies avec Python.`
+  },
+  soft: {
+    tag: 'Compétence — Savoir-être',
+    icon: '🤝',
+    title: 'Soft Skills',
+    desc: `Les compétences techniques ne valent rien sans la capacité à travailler avec les autres, à communiquer clairement et à rester rigoureux sous pression.\n\nChez CORTECHS, j'ai appris à gérer des tickets clients avec calme et efficacité, à expliquer des problèmes techniques à des non-techniciens, et à collaborer avec une équipe sur des incidents critiques. À l'IUT, les SAÉ en groupe m'ont habitué à la répartition des tâches, aux revues de code et aux présentations orales face à des jurys.`,
+    tools: ['Résolution de problèmes', 'Travail en équipe', 'Communication technique', 'Rigueur', 'Autonomie', 'Gestion de tickets', 'Rédaction de documentation', 'Présentation orale'],
+    ctx: `Communication client : support utilisateurs N1/N2 chez CORTECHS, explication de diagnostics techniques à des interlocuteurs non-spécialistes. Travail en équipe : projets IUT en binôme/groupe (SAÉ), collaboration avec l'équipe technique CORTECHS sur les incidents. Rigueur et autonomie : gestion indépendante de tickets, rédaction de documentation, respect des procédures de sauvegarde.`
+  }
+};
+
+// ---- FORMATION MODAL DATA ----
+const formationData = {
+  but: {
+    tag: 'Formation principale — 2023 · Aujourd\'hui',
+    title: 'BUT Réseaux & Télécommunications',
+    desc: `Bachelor universitaire technologique de 3 ans. Parcours spécialisé Cybersécurité.\n\nLe BUT R&T couvre l'ensemble du spectre des réseaux informatiques et des télécommunications : de la sécurité des SI, en passant par l'administration système et le développement d'applications réseau.\n\nLa formation en alternance (1 semaine IUT / 4 semaines entreprise) m'a permis d'appliquer immédiatement les concepts théoriques dans un contexte professionnel réel chez CORTECHS.`,
+    skills: ['Protocoles réseau (OSI, TCP/IP, OSPF, BGP)', 'Administration Linux & Windows Server', 'Cybersécurité (parcours spécialisé)', 'Virtualisation & Cloud', 'Développement Python, CSV, PHP', 'Analyse et supervision réseau', 'Gestion de projet & SAÉ', 'Rédaction technique & documentation', 'Présentation orale professionnelle']
+  },
+  bac: {
+    tag: 'Formation — 2019 · 2022',
+    title: 'Baccalauréat Général',
+    desc: `Baccalauréat obtenu au Lycée Georges Brassens (Paris 19ème), avec deux spécialités complémentaires : Mathématiques et LLCER Anglais.\n\nLa spécialité Mathématiques a développé ma rigueur logique, ma capacité à modéliser des problèmes complexes et mon approche analytique — des aptitudes directement transférables au domaine des réseaux et de la programmation.\n\nLa spécialité LLCER Anglais a renforcé ma maîtrise de l'anglais technique, indispensable dans le secteur IT où la documentation, les standards et les certifications sont quasi exclusivement en anglais.`,
+    skills: ['Raisonnement logique & algorithmique (Mathématiques)', 'Anglais technique B2 (documentation, RFC, certifications)', 'Méthode de travail et organisation', 'Expression écrite et orale en français et anglais']
+  },
+  musique: {
+    tag: 'Formation — 2022 · 2025',
+    title: 'Diplôme d\'Éducation Musicale',
+    desc: `Apprendre un instrument classique, c'est avant tout apprendre à apprendre : décortiquer un problème complexe en micro-tâches, répéter inlassablement jusqu'à la maîtrise, accepter l'erreur comme étape du progrès. Ces habitudes de travail se retrouvent directement dans ma façon d'aborder les sujets techniques.\n\nCette formation illustre aussi ma capacité à mener de front plusieurs engagements exigeants — alternance, IUT et conservatoire simultanément.`,
+    skills: ['Discipline et rigueur dans l\'apprentissage', 'Concentration et travail en profondeur', 'Décomposition de problèmes complexes', 'Gestion du temps et des priorités (multi-engagement)', 'Sensibilité artistique et créativité', 'Persévérance et résilience']
+  }
+};
+
+// ---- SKILLS MODAL LOGIC ----
+document.querySelectorAll('.skill-category[data-skill]').forEach(card => {
+  card.addEventListener('click', () => {
+    const s = skillsData[card.dataset.skill];
+    document.getElementById('skillModalTag').textContent = s.tag;
+    document.getElementById('skillModalTitle').innerHTML = s.icon + ' ' + s.title;
+    document.getElementById('skillModalDesc').innerHTML = s.desc.replace(/\n\n/g, '<br><br>');
+    document.getElementById('skillModalTools').innerHTML = s.tools.map(t => `<span class="skill-tag">${t}</span>`).join('');
+    document.getElementById('skillModalCtx').innerHTML = s.ctx;
+    document.getElementById('skillOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeSkillModal() { document.getElementById('skillOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function closeSkillModalOnBg(e) { if(e.target === document.getElementById('skillOverlay')) closeSkillModal(); }
+
+// ---- FORMATION MODAL LOGIC ----
+document.querySelectorAll('.formation-card[data-formation]').forEach(card => {
+  card.addEventListener('click', () => {
+    const f = formationData[card.dataset.formation];
+    document.getElementById('formationModalTag').textContent = f.tag;
+    document.getElementById('formationModalTitle').textContent = f.title;
+    document.getElementById('formationModalDesc').innerHTML = f.desc.replace(/\n\n/g, '<br><br>');
+    document.getElementById('formationModalSkills').innerHTML = f.skills.map(s => `<span class="skill-tag green">${s}</span>`).join('');
+    document.getElementById('formationOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeFormationModal() { document.getElementById('formationOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function closeFormationModalOnBg(e) { if(e.target === document.getElementById('formationOverlay')) closeFormationModal(); }
+
+// Escape key closes all modals
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeSkillModal();
+    closeFormationModal();
+  }
+});
+
+// ---- PILL AUDIO PLAYER ----
+const pillWaveHeights = [6,10,16,22,14,26,18,30,22,28,20,16,24,18,10,20,14,22,16,12];
+const pillWaveEl = document.getElementById('pillWave');
+pillWaveHeights.forEach((h, i) => {
+  const b = document.createElement('div');
+  b.className = 'pw-bar';
+  b.style.height = h + 'px';
+  b.style.setProperty('--i', i);
+  pillWaveEl.appendChild(b);
+});
+
+const pillAudio = document.getElementById('pillAudio');
+const pillPlayBtn = document.getElementById('pillPlay');
+const pillFill = document.getElementById('pillBarFill');
+const pillBars = document.querySelectorAll('.pw-bar');
+let pillRaf, pillAnimInterval;
+
+function togglePill() {
+  if (pillAudio.paused) {
+    pillAudio.play().catch(() => {});
+    pillPlayBtn.classList.add('playing');
+    pillRaf = requestAnimationFrame(updatePill);
+    startWaveAnim();
+  } else {
+    pillAudio.pause();
+    pillPlayBtn.classList.remove('playing');
+    cancelAnimationFrame(pillRaf);
+    stopWaveAnim();
+  }
+}
+
+function updatePill() {
+  if (!pillAudio.duration) return;
+  pillFill.style.width = (pillAudio.currentTime / pillAudio.duration * 100) + '%';
+  const n = Math.floor(pillAudio.currentTime / pillAudio.duration * pillBars.length);
+  pillBars.forEach((b, i) => b.classList.toggle('lit', i < n));
+  if (!pillAudio.paused) pillRaf = requestAnimationFrame(updatePill);
+}
+
+function pillSeek(e) {
+  const r = document.getElementById('pillBarWrap').getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  if (pillAudio.duration) pillAudio.currentTime = pct * pillAudio.duration;
+  updatePill();
+}
+
+function startWaveAnim() {
+  pillBars.forEach((b, i) => {
+    const dur = (0.4 + Math.random() * 0.5).toFixed(2) + 's';
+    const delay = (Math.random() * 0.4).toFixed(2) + 's';
+    b.style.animation = `wv ${dur} ${delay} ease-in-out infinite alternate`;
+  });
+}
+
+function stopWaveAnim() {
+  pillBars.forEach(b => { b.style.animation = ''; b.classList.remove('lit'); });
+  pillFill.style.width = '0%';
+}
+
+pillAudio.addEventListener('ended', () => {
+  pillPlayBtn.classList.remove('playing');
+  cancelAnimationFrame(pillRaf);
+  stopWaveAnim();
+});
+
+// ---- CANVAS PARTICLE NETWORK (hero only) ----
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [], animating = true;
+  const N = 55, MAX_DIST = 150, COLOR = '0,229,255';
+
+  function resize() {
+    const hero = document.getElementById('hero');
+    W = canvas.width = hero.offsetWidth;
+    H = canvas.height = hero.offsetHeight;
+  }
+
+  function Node() {
+    this.x = Math.random() * W; this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.28; this.vy = (Math.random() - 0.5) * 0.28;
+    this.r = Math.random() * 1.4 + 0.5;
+  }
+  Node.prototype.update = function() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W) this.vx *= -1;
+    if (this.y < 0 || this.y > H) this.vy *= -1;
+  };
+
+  function init() { resize(); nodes = []; for (let i = 0; i < N; i++) nodes.push(new Node()); }
+
+  function draw() {
+    if (!animating) return;
+    ctx.clearRect(0, 0, W, H);
+    nodes.forEach(n => n.update());
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < MAX_DIST) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(${COLOR},${(1 - d/MAX_DIST) * 0.22})`;
+          ctx.lineWidth = 0.6;
+          ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n => {
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${COLOR},0.45)`; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  // Pause when hero leaves viewport
+  const heroObs = new IntersectionObserver(entries => {
+    animating = entries[0].isIntersecting;
+    if (animating) draw();
+  }, { threshold: 0 });
+  heroObs.observe(document.getElementById('hero'));
+
+  window.addEventListener('resize', () => { resize(); nodes = []; for (let i=0; i<N; i++) nodes.push(new Node()); });
+  init(); draw();
+})();
+
+// ---- Nav ----
+const hamburger = document.getElementById('hamburger');
+const navLinks = document.getElementById('navLinks');
+hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+// ---- Scroll reveal ----
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => { if(e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i*70); obs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ---- Active nav ----
+const secs = document.querySelectorAll('section[id]');
+const nas = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if(window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  nas.forEach(a => { a.style.color = a.getAttribute('href') === '#'+cur ? 'var(--accent)' : ''; });
+});
+</script>
+</body>
+</html>
